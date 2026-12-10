@@ -417,7 +417,7 @@
         <p class="count-foot" id="countFoot">好日子一天天近了</p>
         <div class="weekbar">
           <div class="track"><div class="fill" id="barFill"></div></div>
-          <div class="cap"><span>2026 年 12 月 10 日 · 倒计时开始</span><span>2027 年 1 月 10 日 · 新婚之日</span></div>
+          <div class="cap"><span>2026 年 12 月 10 日 · 倒计时开始</span><span>2027 年 1 月 10 日 · 农历腊月初三 · 新婚之日</span></div>
         </div>
       </section>
 
@@ -436,6 +436,7 @@
             <li><span class="k">新郎</span><span class="v">李政昂</span></li>
             <li><span class="k">新娘</span><span class="v">朱湘</span></li>
             <li><span class="k">婚期</span><span class="v red">2027 年 1 月 10 日</span></li>
+            <li><span class="k">农历</span><span class="v">丙午年腊月初三</span></li>
             <li><span class="k">星期</span><span class="v">星期日</span></li>
             <li><span class="k">距今</span><span class="v" id="factDays">—</span></li>
             <li><span class="k">折合周数</span><span class="v" id="factWeeks">—</span></li>
@@ -448,7 +449,7 @@
         <div class="wall-grid" id="wallGrid"></div>
       </section>
 
-      <footer>李政昂 <span class="fx">囍</span> 2027.01.10 <span class="fx">囍</span> 百年好合</footer>
+      <footer>李政昂 <span class="fx">囍</span> 2027.01.10 <span class="fx">囍</span> 朱湘</footer>
     </main>
 
     <dialog class="bless-dialog" id="blessDialog" aria-labelledby="blessTitle">
@@ -478,7 +479,7 @@
         <div class="w-label">新婚倒计时</div>
         <div class="w-name">新郎 李政昂</div>
         <div class="w-days"><span id="w-d">--</span><small>天</small></div>
-        <div class="w-date">2027 年 1 月 10 日 · 星期日</div>
+        <div class="w-date">2027 年 1 月 10 日 · 星期日 · 农历腊月初三</div>
         <div class="w-row">
           <div><span id="w-h">--</span><em>时</em></div>
           <div><span id="w-m">--</span><em>分</em></div>
@@ -861,8 +862,20 @@
         }
 
         var LANES = 9, active = 0, MAX = 8, cursor = 0;
+        var SPEED = 105;
+        var laneFreeAt = [];
+        for (var li = 0; li < LANES; li++) laneFreeAt.push(0);
+        var pendingFresh = null;
+        function freeLane() {
+          var now = Date.now(), free = [];
+          for (var i = 0; i < LANES; i++) if (now >= laneFreeAt[i]) free.push(i);
+          if (!free.length) return -1;
+          return free[Math.floor(Math.random() * free.length)];
+        }
         function spawn(item, fresh) {
-          if (active >= MAX && !fresh) return;
+          if (active >= MAX && !fresh) return false;
+          var lane = freeLane();
+          if (lane === -1) return false;
           var el = document.createElement("div");
           el.className = "dm-item" + (fresh ? " fresh" : "");
           var span = document.createElement("span");
@@ -874,15 +887,19 @@
             from.textContent = "—— " + item.name;
             el.appendChild(from);
           }
-          var lane = Math.floor(Math.random() * LANES);
-          el.style.top = (4 + lane * 10.2 + Math.random() * 3) + "%";
-          var dur = fresh ? 13 : 19 + Math.random() * 12;
-          el.style.animationDuration = dur + "s";
+          el.style.top = (2.5 + lane * 10.6) + "%";
+          el.style.animation = "none";
+          layer.appendChild(el);
+          var w = el.offsetWidth || 320;
+          var vw = window.innerWidth || 360;
+          laneFreeAt[lane] = Date.now() + ((w + 36) / SPEED) * 1000;
+          el.style.animation = "";
+          el.style.animationDuration = ((vw + w) / SPEED) + "s";
           el.addEventListener("animationend", function () {
             el.remove(); active--;
           });
-          layer.appendChild(el);
           active++;
+          return true;
         }
         var items = pool();
         function shuffle(a) {
@@ -895,8 +912,12 @@
         shuffle(items);
         function tick() {
           if (document.hidden) return;
+          if (pendingFresh) {
+            if (spawn(pendingFresh, true)) pendingFresh = null;
+            return;
+          }
           if (cursor >= items.length) { items = shuffle(pool()); cursor = 0; }
-          if (items.length) spawn(items[cursor++], false);
+          if (items.length) { if (spawn(items[cursor], false)) cursor++; }
         }
         setTimeout(tick, 1200);
         setInterval(tick, 3400);
@@ -962,7 +983,8 @@
             var arr = JSON.parse(v);
             if (Array.isArray(arr) && arr.length > prevCount && arr[0]) {
               burst();
-              spawn({ msg: arr[0].msg, name: arr[0].name || "" }, true);
+              var fit = { msg: arr[0].msg, name: arr[0].name || "" };
+              if (!spawn(fit, true)) pendingFresh = fit;
             }
             if (Array.isArray(arr)) prevCount = arr.length;
           } catch (e) {}
