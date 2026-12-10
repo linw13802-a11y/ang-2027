@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>李政昂 · 大婚倒计时</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #fdf6ec;
+        --bg-deep: #f7e8d5;
+        --surface: #fffdf8;
+        --surface-2: #fdf1de;
+        --ink: #3d1210;
+        --ink-2: #7a4a3a;
+        --ink-3: #a97c66;
+        --red: #a41623;
+        --red-deep: #7f0d1a;
+        --red-bright: #c1272d;
+        --gold: #b8862e;
+        --gold-soft: #e8c87a;
+        --gold-line: rgba(184, 134, 46, .38);
+        --card-border: rgba(164, 22, 35, .14);
+        --shadow: 0 18px 44px rgba(127, 13, 26, .14);
+        --emerald-600: #059669; --amber-600: #d97706; --red-600: #dc2626;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c0a0c;
+          --bg-deep: #140607;
+          --surface: #2a1114;
+          --surface-2: #33161a;
+          --ink: #fbeedd;
+          --ink-2: #e3bda6;
+          --ink-3: #b98d78;
+          --red: #e05260;
+          --red-deep: #ffb3ab;
+          --red-bright: #ff7a6b;
+          --gold: #e8c87a;
+          --gold-soft: #e8c87a;
+          --gold-line: rgba(232, 200, 122, .35);
+          --card-border: rgba(232, 200, 122, .16);
+          --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+          --emerald-600: #34d399; --amber-600: #fbbf24; --red-600: #f87171;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background:
+          radial-gradient(1100px 480px at 85% -80px, rgba(193, 39, 45, .10), transparent 60%),
+          radial-gradient(900px 420px at -10% 30%, rgba(184, 134, 46, .10), transparent 55%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Noto Serif SC", "Songti SC", serif; }
+
+      /* ---------- App layout ---------- */
+      .app { max-width: 1060px; margin: 0 auto; padding: 0 20px 56px; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      html[data-hatch-view="widget"] .widget { display: flex; }
+      .widget { display: none; }
+
+      .hero {
+        position: relative;
+        margin: 20px -4px 0;
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--card-border);
+      }
+      .hero img { display: block; width: 100%; height: clamp(300px, 52vw, 480px); object-fit: cover; object-position: center 38%; }
+      .hero-scrim {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(40,2,6,.18) 0%, rgba(40,2,6,0) 34%, rgba(40,2,6,.30) 62%, rgba(30,1,4,.78) 100%);
+      }
+      .hero-text {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        padding: 28px 30px 30px;
+        color: #fff7e8;
+        text-align: center;
+      }
+      .hero-xi {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 52px; height: 52px; border-radius: 50%;
+        border: 1.5px solid rgba(232,200,122,.85);
+        color: #f3d488; font-size: 30px; font-weight: 900; line-height: 1;
+        background: rgba(127,13,26,.45);
+        backdrop-filter: blur(2px);
+        margin-bottom: 12px;
+      }
+      .hero h1 {
+        margin: 0; font-size: clamp(34px, 6.4vw, 58px); font-weight: 900;
+        letter-spacing: .04em; line-height: 1.15; text-shadow: 0 2px 18px rgba(0,0,0,.35);
+      }
+      .hero h1 .dot { color: #f3d488; padding: 0 .08em; }
+      .hero-date {
+        margin: 12px 0 0; font-size: clamp(15px, 2.6vw, 19px); letter-spacing: .28em; font-weight: 500;
+        color: #ffe9bd;
+      }
+      .hero-sub { margin: 8px 0 0; font-size: 14px; color: rgba(255,240,214,.88); letter-spacing: .12em; }
+
+      .petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .petal {
+        position: absolute; top: -4%; border-radius: 70% 6px 70% 6px;
+        background: linear-gradient(135deg, #ffb3a0, #e4574f);
+        opacity: .75;
+        animation: fall linear infinite;
+      }
+      @keyframes fall {
+        0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+        100% { transform: translate3d(-6vw, 108%, 0) rotate(320deg); }
+      }
+      @media (prefers-reduced-motion: reduce) { .petal { animation: none; display: none; } }
+
+      .count-card {
+        margin-top: 26px;
+        background: var(--surface);
+        border: 1px solid var(--card-border);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 30px 26px 26px;
+        position: relative;
+        overflow: hidden;
+      }
+      .count-card::before {
+        content: "囍"; position: absolute; right: -14px; top: -34px;
+        font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 150px;
+        color: var(--red); opacity: .055; pointer-events: none; line-height: 1;
+      }
+      .count-status {
+        text-align: center; margin: 0 0 6px;
+        font-size: 15px; color: var(--ink-2); letter-spacing: .14em; font-weight: 500;
+      }
+      .count-status strong { color: var(--red); font-weight: 700; }
+      .units {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+        margin-top: 16px;
+      }
+      .unit {
+        background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 130%);
+        border-radius: 18px; padding: 20px 6px 14px; text-align: center;
+        color: #fff3da; position: relative;
+        box-shadow: inset 0 0 0 1px rgba(232,200,122,.35), 0 10px 22px rgba(127,13,26,.22);
+      }
+      @media (prefers-color-scheme: dark) {
+        .unit { background: linear-gradient(180deg, #57161d 0%, #3c0f14 130%); }
+      }
+      .unit .num {
+        font-family: "Noto Serif SC", serif; font-weight: 900;
+        font-size: clamp(38px, 8.6vw, 64px); line-height: 1; font-variant-numeric: tabular-nums;
+        display: block;
+      }
+      .unit .lab { display: block; margin-top: 9px; font-size: 13px; letter-spacing: .34em; text-indent: .34em; color: #f3d488; font-weight: 500; }
+      .unit.tick .num { animation: pop .45s ease; }
+      @keyframes pop { 0% { transform: translateY(-4px); opacity: .55; } 100% { transform: translateY(0); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .unit.tick .num { animation: none; } }
+      .count-foot {
+        margin: 18px 0 0; text-align: center; font-size: 14px; color: var(--ink-3); letter-spacing: .06em;
+      }
+      .count-foot b { color: var(--gold); font-weight: 700; }
+
+      .grid {
+        display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-top: 18px;
+      }
+      @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+      .panel {
+        background: var(--surface); border: 1px solid var(--card-border);
+        border-radius: 22px; padding: 24px 24px 20px; box-shadow: var(--shadow);
+      }
+      .panel h2 {
+        margin: 0 0 14px; font-size: 19px; font-weight: 900; letter-spacing: .06em; color: var(--ink);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .panel h2::after { content: ""; flex: 1; height: 1px; background: var(--gold-line); }
+      .panel p { margin: 0 0 10px; font-size: 15px; line-height: 1.85; color: var(--ink-2); }
+      .panel p:last-child { margin-bottom: 2px; }
+      .blessing-line { font-size: 17px !important; color: var(--ink) !important; font-weight: 700; letter-spacing: .05em; }
+      .facts { list-style: none; margin: 0; padding: 0; }
+      .facts li {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+        padding: 11px 0; border-bottom: 1px dashed var(--gold-line); font-size: 15px;
+      }
+      .facts li:last-child { border-bottom: none; }
+      .facts .k { color: var(--ink-3); letter-spacing: .1em; white-space: nowrap; }
+      .facts .v { font-weight: 700; color: var(--ink); text-align: right; }
+      .facts .v.red { color: var(--red); }
+
+      .weekbar { margin-top: 18px; }
+      .weekbar .track {
+        height: 10px; border-radius: 99px; background: var(--surface-2);
+        border: 1px solid var(--card-border); overflow: hidden;
+      }
+      .weekbar .fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, var(--gold), var(--red-bright));
+        border-radius: 99px; transition: width 1s ease;
+      }
+      .weekbar .cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .05em; }
+
+      footer {
+        margin-top: 30px; text-align: center; color: var(--ink-3);
+        font-size: 13.5px; letter-spacing: .18em;
+      }
+      footer .fx { color: var(--gold); font-size: 16px; padding: 0 6px; }
+
+      /* ---------- Blessing dialog & wall ---------- */
+      .bless-btn {
+        margin-top: 6px; display: inline-flex; align-items: center; gap: 8px;
+        background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 130%);
+        color: #fff3da; border: 1px solid rgba(232,200,122,.45); border-radius: 99px;
+        padding: 10px 22px; font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .1em;
+        cursor: pointer; box-shadow: 0 10px 22px rgba(127,13,26,.22);
+      }
+      .bless-btn:hover { filter: brightness(1.07); }
+      .bless-btn .xi { color: #f3d488; font-size: 16px; line-height: 1; }
+
+      dialog.bless-dialog {
+        border: 1px solid var(--card-border); padding: 0; margin: auto;
+        width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+        border-radius: 22px; background: var(--surface); color: var(--ink);
+        box-shadow: var(--shadow);
+      }
+      dialog.bless-dialog::backdrop { background: rgba(30, 2, 5, .55); backdrop-filter: blur(2px); }
+      .bless-form { padding: 26px 26px 22px; overflow-y: auto; max-height: calc(100vh - 48px); }
+      .bless-form h3 {
+        margin: 0; font-size: 21px; font-weight: 900; letter-spacing: .05em;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .bless-form h3 .xi {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; border-radius: 50%; flex: none;
+        background: var(--red); color: #f3d488; font-size: 19px; font-weight: 900;
+      }
+      .bless-form .sub { margin: 8px 0 18px; font-size: 13.5px; color: var(--ink-3); letter-spacing: .04em; }
+      .bless-form label { display: block; font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--ink-2); margin: 0 0 7px; }
+      .bless-form input[type="text"], .bless-form textarea {
+        width: 100%; font: inherit; font-size: 15px; line-height: 1.6; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--card-border); border-radius: 12px;
+        padding: 10px 12px; margin-bottom: 16px;
+      }
+      .bless-form textarea { min-height: 108px; resize: vertical; margin-bottom: 8px; }
+      .bless-form input[type="text"]:focus, .bless-form textarea:focus {
+        outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent;
+      }
+      .tpl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+      .tpl-chip {
+        font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer;
+        background: var(--surface); border: 1px solid var(--gold-line); border-radius: 99px;
+        padding: 5px 13px; min-height: 2rem;
+      }
+      .tpl-chip:hover { color: var(--red); border-color: var(--red); }
+      .bless-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+      .bless-cancel {
+        font: inherit; font-size: 14.5px; color: var(--ink-2); background: none;
+        border: 1px solid var(--card-border); border-radius: 99px; padding: 9px 20px; cursor: pointer;
+      }
+      .bless-send {
+        font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .08em; cursor: pointer;
+        background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 130%);
+        color: #fff3da; border: 1px solid rgba(232,200,122,.45); border-radius: 99px; padding: 10px 24px;
+      }
+      .bless-send:hover { filter: brightness(1.07); }
+      .bless-error { margin: 0 auto 0 0; font-size: 13px; color: var(--red-bright); display: none; }
+
+      .wall { margin-top: 18px; display: none; }
+      .wall.show { display: block; }
+      .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+      .wall-card {
+        background: var(--surface-2); border: 1px solid var(--gold-line); border-radius: 16px;
+        padding: 16px 16px 12px; position: relative;
+      }
+      .wall-card .msg { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
+      .wall-card .from { margin: 10px 0 0; font-size: 13px; color: var(--gold); font-weight: 700; letter-spacing: .06em; }
+      .wall-card .del {
+        position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; min-height: 28px;
+        border: none; background: none; color: var(--ink-3); font-size: 17px; line-height: 1;
+        cursor: pointer; border-radius: 50%;
+      }
+      .wall-card .del:hover { color: var(--red); background: rgba(164,22,35,.08); }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); z-index: 50;
+        background: var(--red-deep); color: #ffe9bd; font-size: 14.5px; font-weight: 700; letter-spacing: .06em;
+        padding: 11px 22px; border-radius: 99px; border: 1px solid rgba(232,200,122,.5);
+        box-shadow: 0 14px 30px rgba(0,0,0,.28); opacity: 0; pointer-events: none;
+        transition: opacity .3s ease, transform .3s ease; white-space: nowrap;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+
+      /* ---------- Danmaku & confetti ---------- */
+      .danmaku-layer {
+        position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40;
+      }
+      .dm-item {
+        position: absolute; left: 100%; white-space: nowrap; max-width: none;
+        font-size: 15.5px; font-weight: 500; letter-spacing: .03em; color: var(--ink);
+        background: color-mix(in srgb, var(--surface) 86%, transparent);
+        border: 1px solid var(--gold-line); border-radius: 99px;
+        padding: 7px 16px; box-shadow: 0 8px 20px rgba(127,13,26,.13);
+        animation-name: dm-scroll; animation-timing-function: linear; animation-fill-mode: forwards;
+        will-change: transform;
+      }
+      .dm-item .dm-from { color: var(--gold); font-weight: 700; margin-left: 8px; font-size: 13.5px; }
+      .dm-item.fresh {
+        background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 130%);
+        color: #fff3da; border-color: rgba(232,200,122,.6); font-weight: 700;
+      }
+      .dm-item.fresh .dm-from { color: #f3d488; }
+      @keyframes dm-scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(calc(-100vw - 100%)); }
+      }
+      #confettiCanvas {
+        position: fixed; inset: 0; width: 100%; height: 100%;
+        pointer-events: none; z-index: 60;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .danmaku-layer, #confettiCanvas { display: none; }
+      }
+
+      /* ---------- TV ---------- */
+      html[data-hatch-target="tv"] .app { max-width: 1500px; }
+      html[data-hatch-target="tv"] .hero img { height: 560px; }
+      html[data-hatch-target="tv"] .unit .num { font-size: 96px; }
+
+      /* ---------- Widget ---------- */
+      .widget {
+        width: 100%; height: 100vh; max-height: 100vh; overflow: hidden;
+        flex-direction: column; justify-content: center;
+        padding: 16px 12px 10px; color: var(--ink);
+        font-family: "Noto Sans SC", system-ui, sans-serif;
+      }
+      html[data-hatch-view="widget"] body { min-height: 0; background: transparent; padding-bottom: 0; }
+      .w-label { font-size: 11px; line-height: 13px; letter-spacing: .22em; color: var(--red); font-weight: 700; text-transform: uppercase; }
+      .w-name { font-size: 16px; line-height: 22px; font-weight: 700; margin-top: 4px; }
+      .w-days { font-family: "Noto Serif SC", serif; font-weight: 900; color: var(--red-deep); line-height: 1; font-variant-numeric: tabular-nums; }
+      .w-days small { font-size: 16px; font-weight: 700; color: var(--gold); margin-left: 2px; }
+      .w-date { font-size: 12px; line-height: 16px; color: var(--ink-2); margin-top: 4px; }
+      .w-row { display: flex; gap: 14px; margin-top: 6px; }
+      .w-row div { display: flex; align-items: baseline; gap: 3px; }
+      .w-row div span { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 20px; line-height: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .w-row div em { font-style: normal; font-size: 11px; line-height: 14px; color: var(--ink-3); letter-spacing: .1em; }
+
+      html[data-hatch-size="small"] .w-days, html[data-hatch-size="watch"] .w-days, html[data-hatch-size="watch_round"] .w-days { font-size: 48px; line-height: 52px; margin-top: 6px; }
+      html[data-hatch-size="small"] .w-row, html[data-hatch-size="watch"] .w-row, html[data-hatch-size="watch_round"] .w-row,
+      html[data-hatch-size="small"] .w-photo, html[data-hatch-size="watch"] .w-photo, html[data-hatch-size="watch_round"] .w-photo { display: none; }
+      html[data-hatch-size="watch"] .widget, html[data-hatch-size="watch_round"] .widget { align-items: center; text-align: center; background: #140607; color: #fbeedd; }
+      html[data-hatch-size="watch"] .w-days, html[data-hatch-size="watch_round"] .w-days { color: #ffb3ab; }
+      html[data-hatch-size="watch"] .w-date, html[data-hatch-size="watch_round"] .w-date { color: #e3bda6; }
+
+      html[data-hatch-size="medium"] .w-days { font-size: 30px; line-height: 34px; }
+      html[data-hatch-size="medium"] .widget { flex-direction: row; align-items: center; gap: 14px; padding-top: 16px; }
+      html[data-hatch-size="medium"] .w-photo { width: 104px; height: 104px; border-radius: 20px; object-fit: cover; flex: none; }
+      html[data-hatch-size="large"] .widget { padding-top: 16px; justify-content: flex-start; }
+      html[data-hatch-size="large"] .w-photo { width: 100%; height: 118px; border-radius: 20px; object-fit: cover; margin-bottom: 10px; }
+      html[data-hatch-size="large"] .w-days { font-size: 48px; line-height: 52px; margin-top: 6px; }
+      html[data-hatch-size="small"] .w-photo, html[data-hatch-size="medium"] .w-nophoto { }
+      .w-photo { display: none; }
+      html[data-hatch-size="medium"] .w-photo, html[data-hatch-size="large"] .w-photo { display: block; }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <img src="https://files.catbox.moe/97q16n.webp" alt="身着中式礼服的新人相拥于红灯笼与牡丹花之间，背景是金色双喜字" />
+        <div class="hero-scrim"></div>
+        <div class="petals" id="petals" aria-hidden="true"></div>
+        <div class="hero-text">
+          <div class="hero-xi serif">囍</div>
+          <h1 class="serif">李政昂<span class="dot">·</span>大婚倒计时</h1>
+          <p class="hero-date">2027 年 1 月 10 日 · 星期日</p>
+          <p class="hero-sub">新郎 李政昂 &nbsp;|&nbsp; 良辰吉日 · 喜结连理</p>
+        </div>
+      </section>
+
+      <section class="count-card" aria-label="距离婚礼倒计时">
+        <p class="count-status" id="statusLine">距离李政昂的大喜之日，还有</p>
+        <div class="units">
+          <div class="unit" id="u-d"><span class="num" id="n-d">--</span><span class="lab">天</span></div>
+          <div class="unit" id="u-h"><span class="num" id="n-h">--</span><span class="lab">时</span></div>
+          <div class="unit" id="u-m"><span class="num" id="n-m">--</span><span class="lab">分</span></div>
+          <div class="unit" id="u-s"><span class="num" id="n-s">--</span><span class="lab">秒</span></div>
+        </div>
+        <p class="count-foot" id="countFoot">好日子一天天近了</p>
+        <div class="weekbar">
+          <div class="track"><div class="fill" id="barFill"></div></div>
+          <div class="cap"><span>2026 年 12 月 10 日 · 倒计时开始</span><span>2027 年 1 月 10 日 · 大婚之日</span></div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2 class="serif">给兄弟的话</h2>
+          <p class="blessing-line serif">政昂，新婚快乐。</p>
+          <p>从大学同学，到如今要成家的人了。2027 年 1 月 10 日，你穿上礼服、牵起她的手——这一天，兄弟们都等着亲眼见证。</p>
+          <p>愿你们往后的日子，有商有量、和和美美；柴米油盐是日子，琴瑟和鸣也是日子。白头偕老，早生贵子。</p>
+          <p>这一杯，兄弟先记着——大婚那天，不醉不归。</p>
+          <button type="button" class="bless-btn" id="openBless"><span class="xi serif">囍</span>写一句祝福</button>
+        </section>
+        <section class="panel">
+          <h2 class="serif">婚礼速览</h2>
+          <ul class="facts">
+            <li><span class="k">新郎</span><span class="v">李政昂</span></li>
+            <li><span class="k">婚期</span><span class="v red">2027 年 1 月 10 日</span></li>
+            <li><span class="k">星期</span><span class="v">星期日</span></li>
+            <li><span class="k">距今</span><span class="v" id="factDays">—</span></li>
+            <li><span class="k">折合周数</span><span class="v" id="factWeeks">—</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel wall" id="blessWall" aria-label="祝福墙">
+        <h2 class="serif">祝福墙 <span id="wallCount" style="font-size:14px; color:var(--gold); letter-spacing:.05em;"></span></h2>
+        <div class="wall-grid" id="wallGrid"></div>
+      </section>
+
+      <footer>李政昂 <span class="fx">囍</span> 2027.01.10 <span class="fx">囍</span> 百年好合</footer>
+    </main>
+
+    <dialog class="bless-dialog" id="blessDialog" aria-labelledby="blessTitle">
+      <form class="bless-form" id="blessForm" novalidate>
+        <h3 class="serif" id="blessTitle"><span class="xi">囍</span>送上祝福</h3>
+        <p class="sub">写给新郎李政昂的话，发送后会贴到下面的祝福墙上。</p>
+        <label for="blessName">你的称呼</label>
+        <input type="text" id="blessName" maxlength="20" placeholder="比如：大学同学、室友老王" autocomplete="off" />
+        <label for="blessMsg">祝福语</label>
+        <textarea id="blessMsg" maxlength="200" placeholder="想对政昂说的话……"></textarea>
+        <div class="tpl-row" id="tplRow" aria-label="祝福语模板"></div>
+        <div class="bless-actions">
+          <p class="bless-error" id="blessError">先写一句祝福再发送吧</p>
+          <button type="button" class="bless-cancel" id="blessCancel">取消</button>
+          <button type="submit" class="bless-send">送上祝福</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="blessToast" role="status">祝福已送上墙</div>
+    <div class="danmaku-layer" id="danmakuLayer" aria-hidden="true"></div>
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+
+    <section class="widget" aria-label="李政昂大婚倒计时小组件">
+      <img class="w-photo" src="https://files.catbox.moe/97q16n.webp" alt="" />
+      <div>
+        <div class="w-label">大婚倒计时</div>
+        <div class="w-name">新郎 李政昂</div>
+        <div class="w-days"><span id="w-d">--</span><small>天</small></div>
+        <div class="w-date">2027 年 1 月 10 日 · 星期日</div>
+        <div class="w-row">
+          <div><span id="w-h">--</span><em>时</em></div>
+          <div><span id="w-m">--</span><em>分</em></div>
+          <div><span id="w-s">--</span><em>秒</em></div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var TARGET = new Date("2027-01-10T00:00:00+08:00").getTime();
+        var DAY_END = TARGET + 24 * 60 * 60 * 1000;
+        var START = new Date("2026-12-10T00:00:00+08:00").getTime();
+
+        var el = {
+          d: document.getElementById("n-d"), h: document.getElementById("n-h"),
+          m: document.getElementById("n-m"), s: document.getElementById("n-s"),
+          ud: document.getElementById("u-d"), uh: document.getElementById("u-h"),
+          um: document.getElementById("u-m"), us: document.getElementById("u-s"),
+          status: document.getElementById("statusLine"),
+          foot: document.getElementById("countFoot"),
+          factDays: document.getElementById("factDays"),
+          factWeeks: document.getElementById("factWeeks"),
+          bar: document.getElementById("barFill"),
+          wd: document.getElementById("w-d"), wh: document.getElementById("w-h"),
+          wm: document.getElementById("w-m"), ws: document.getElementById("w-s")
+        };
+        var prev = { d: null, h: null, m: null, s: null };
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function setNum(node, unit, key, val) {
+          var t = String(val);
+          if (node) node.textContent = t;
+          if (prev[key] !== null && prev[key] !== t && unit) {
+            unit.classList.remove("tick"); void unit.offsetWidth; unit.classList.add("tick");
+          }
+          prev[key] = t;
+        }
+
+        function update() {
+          var now = Date.now();
+          var diff = TARGET - now;
+          if (diff > 0) {
+            var totalSec = Math.floor(diff / 1000);
+            var d = Math.floor(totalSec / 86400);
+            var h = Math.floor((totalSec % 86400) / 3600);
+            var m = Math.floor((totalSec % 3600) / 60);
+            var s = totalSec % 60;
+            setNum(el.d, el.ud, "d", d); setNum(el.h, el.uh, "h", pad(h));
+            setNum(el.m, el.um, "m", pad(m)); setNum(el.s, el.us, "s", pad(s));
+            if (el.wd) el.wd.textContent = d;
+            if (el.wh) el.wh.textContent = pad(h);
+            if (el.wm) el.wm.textContent = pad(m);
+            if (el.ws) el.ws.textContent = pad(s);
+            if (el.status) el.status.innerHTML = "距离李政昂的大喜之日，还有";
+            if (el.foot) {
+              var weeks = Math.floor(d / 7), rem = d % 7;
+              el.foot.innerHTML = "也就是 <b>" + weeks + " 周又 " + rem + " 天</b> · 好日子一天天近了，红包和祝福都备起来";
+            }
+            if (el.factDays) el.factDays.textContent = d + " 天 " + pad(h) + " 小时";
+            if (el.factWeeks) el.factWeeks.textContent = (d / 7).toFixed(1) + " 周";
+            if (el.bar) {
+              var p = (now - START) / (TARGET - START) * 100;
+              el.bar.style.width = Math.max(0, Math.min(100, p)).toFixed(1) + "%";
+            }
+          } else if (now < DAY_END) {
+            setNum(el.d, el.ud, "d", 0); setNum(el.h, el.uh, "h", "00");
+            setNum(el.m, el.um, "m", "00"); setNum(el.s, el.us, "s", "00");
+            if (el.wd) el.wd.textContent = "0";
+            if (el.status) el.status.innerHTML = "<strong>就是今天！</strong>李政昂大婚之日";
+            if (el.foot) el.foot.innerHTML = "鞭炮声里迎新娘 —— <b>新婚快乐，百年好合！</b>";
+            if (el.factDays) el.factDays.textContent = "就是今天";
+            if (el.factWeeks) el.factWeeks.textContent = "大婚之日";
+            if (el.bar) el.bar.style.width = "100%";
+          } else {
+            var since = Math.floor((now - TARGET) / 86400000);
+            setNum(el.d, el.ud, "d", since); setNum(el.h, el.uh, "h", "00");
+            setNum(el.m, el.um, "m", "00"); setNum(el.s, el.us, "s", "00");
+            if (el.wd) el.wd.textContent = since;
+            if (el.status) el.status.innerHTML = "李政昂已礼成，开启新生活";
+            if (el.foot) el.foot.innerHTML = "婚礼已于 2027 年 1 月 10 日圆满礼成 · 这是婚后的第 <b>" + since + "</b> 天";
+            if (el.factDays) el.factDays.textContent = "已礼成 " + since + " 天";
+            if (el.factWeeks) el.factWeeks.textContent = "已礼成";
+            if (el.bar) el.bar.style.width = "100%";
+          }
+        }
+        update();
+        setInterval(update, 1000);
+
+        var holder = document.getElementById("petals");
+        if (holder && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          for (var i = 0; i < 9; i++) {
+            var p = document.createElement("span");
+            p.className = "petal";
+            var size = 7 + Math.random() * 8;
+            p.style.width = size + "px"; p.style.height = size * 0.82 + "px";
+            p.style.left = (4 + Math.random() * 92) + "%";
+            p.style.animationDuration = (7 + Math.random() * 7) + "s";
+            p.style.animationDelay = (-Math.random() * 10) + "s";
+            p.style.opacity = (0.35 + Math.random() * 0.4).toFixed(2);
+            holder.appendChild(p);
+          }
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        var KEY = "lw-blessings-v1";
+        var TEMPLATES = [
+          "政昂，新婚快乐。从大学宿舍的上下铺，到如今你有了自己的小家，兄弟由衷为你高兴。愿往后的日子，柴米油盐都有滋味，风风雨雨都有人陪。",
+          "恭喜你，政昂！在最好的年纪遇上对的人，是莫大的幸运。愿你们相敬如宾、相守如初，把平凡的日子过成诗。",
+          "四年同窗，一生兄弟。看着你从青涩少年走到今天的新郎，真的很感慨。愿你婚后事业顺遂、家庭美满，兄弟永远站在你身后。",
+          "今天的你，意气风发。愿你们往后有说不完的话、有走不完的路、有回不完的家。新婚快乐，干杯！",
+          "愿你的婚姻里有爱情的甜，有亲情的暖，也有友情的义气。政昂，新婚大喜，愿你们岁岁年年，温柔以待。",
+          "从校服到西装，从同学到挚友，今天送你迈进人生新阶段。愿你们一生顺遂、彼此珍惜，兄弟的祝福永远都在。"
+        ];
+
+        var dialog = document.getElementById("blessDialog");
+        var form = document.getElementById("blessForm");
+        var nameInput = document.getElementById("blessName");
+        var msgInput = document.getElementById("blessMsg");
+        var errorEl = document.getElementById("blessError");
+        var tplRow = document.getElementById("tplRow");
+        var wall = document.getElementById("blessWall");
+        var wallGrid = document.getElementById("wallGrid");
+        var wallCount = document.getElementById("wallCount");
+        var toast = document.getElementById("blessToast");
+        var openBtn = document.getElementById("openBless");
+        if (!dialog || !form || !wallGrid) return;
+
+        TEMPLATES.forEach(function (t, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tpl-chip";
+          b.textContent = "模板 " + (i + 1);
+          b.addEventListener("click", function () {
+            msgInput.value = t;
+            errorEl.style.display = "none";
+            msgInput.focus();
+          });
+          tplRow.appendChild(b);
+        });
+
+        function load() {
+          try {
+            var raw = localStorage.getItem(KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function render() {
+          var list = load();
+          wallGrid.innerHTML = "";
+          wall.classList.toggle("show", list.length > 0);
+          wallCount.textContent = list.length ? "· 已收到 " + list.length + " 条" : "";
+          list.forEach(function (item) {
+            var card = document.createElement("div");
+            card.className = "wall-card";
+            var msg = document.createElement("p");
+            msg.className = "msg";
+            msg.textContent = item.msg;
+            var from = document.createElement("p");
+            from.className = "from";
+            from.textContent = "—— " + (item.name || "一位朋友");
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "del";
+            del.setAttribute("aria-label", "删除这条祝福");
+            del.textContent = "×";
+            del.addEventListener("click", function () {
+              var cur = load().filter(function (x) { return x.id !== item.id; });
+              save(cur);
+              render();
+            });
+            card.appendChild(msg);
+            card.appendChild(from);
+            card.appendChild(del);
+            wallGrid.appendChild(card);
+          });
+        }
+
+        var toastTimer = null;
+        function showToast(text) {
+          toast.textContent = text;
+          toast.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2400);
+        }
+
+        openBtn.addEventListener("click", function () {
+          errorEl.style.display = "none";
+          if (typeof dialog.showModal === "function") dialog.showModal();
+          else dialog.setAttribute("open", "");
+          setTimeout(function () { msgInput.focus(); }, 50);
+        });
+        document.getElementById("blessCancel").addEventListener("click", function () {
+          dialog.close();
+        });
+        dialog.addEventListener("click", function (e) {
+          var r = dialog.getBoundingClientRect();
+          var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          if (!inside) dialog.close();
+        });
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var msg = msgInput.value.trim();
+          if (!msg) {
+            errorEl.style.display = "block";
+            msgInput.focus();
+            return;
+          }
+          var list = load();
+          list.unshift({
+            id: Date.now() + "-" + Math.floor(Math.random() * 1e6),
+            name: nameInput.value.trim(),
+            msg: msg
+          });
+          save(list);
+          render();
+          dialog.close();
+          msgInput.value = "";
+          showToast("祝福已送上墙，政昂一定看得到");
+          if (wall.classList.contains("show")) {
+            wall.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+
+        render();
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) return;
+        var KEY = "lw-blessings-v1";
+        var TEMPLATES = [
+          "政昂，新婚快乐！从大学宿舍的上下铺，到如今有了自己的小家，兄弟为你高兴。",
+          "恭喜政昂！愿你们相敬如宾、相守如初，把平凡的日子过成诗。",
+          "四年同窗，一生兄弟。政昂，新婚大喜，事业顺遂、家庭美满！",
+          "愿你们有说不完的话、走不完的路。新婚快乐，干杯！",
+          "政昂，愿你的婚姻里有爱情的甜，也有亲情的暖。岁岁年年，温柔以待。",
+          "从校服到西装，今天送你迈进人生新阶段。白头偕老，早生贵子！"
+        ];
+        var layer = document.getElementById("danmakuLayer");
+        if (!layer) return;
+
+        function load() {
+          try {
+            var raw = localStorage.getItem(KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+        function pool() {
+          var items = load().map(function (x) { return { msg: x.msg, name: x.name || "" }; });
+          TEMPLATES.forEach(function (t) { items.push({ msg: t, name: "" }); });
+          return items;
+        }
+
+        var LANES = 9, active = 0, MAX = 8, cursor = 0;
+        function spawn(item, fresh) {
+          if (active >= MAX && !fresh) return;
+          var el = document.createElement("div");
+          el.className = "dm-item" + (fresh ? " fresh" : "");
+          var span = document.createElement("span");
+          span.textContent = item.msg;
+          el.appendChild(span);
+          if (item.name) {
+            var from = document.createElement("span");
+            from.className = "dm-from";
+            from.textContent = "—— " + item.name;
+            el.appendChild(from);
+          }
+          var lane = Math.floor(Math.random() * LANES);
+          el.style.top = (4 + lane * 10.2 + Math.random() * 3) + "%";
+          var dur = fresh ? 13 : 19 + Math.random() * 12;
+          el.style.animationDuration = dur + "s";
+          el.addEventListener("animationend", function () {
+            el.remove(); active--;
+          });
+          layer.appendChild(el);
+          active++;
+        }
+        var items = pool();
+        for (var i = items.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+        }
+        function tick() {
+          if (document.hidden) return;
+          if (cursor >= items.length) { items = pool(); cursor = 0; }
+          if (items.length) spawn(items[cursor++], false);
+        }
+        setTimeout(tick, 1200);
+        setInterval(tick, 3400);
+
+        /* ---------- Confetti from bottom-right ---------- */
+        var canvas = document.getElementById("confettiCanvas");
+        var ctx = canvas.getContext("2d");
+        var parts = [], rafId = null;
+        function sizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        sizeCanvas();
+        window.addEventListener("resize", sizeCanvas);
+        var COLORS = ["#a41623", "#c1272d", "#b8862e", "#e8c87a", "#f3d488", "#ff8a7a", "#fff3da"];
+        function burst() {
+          var ox = window.innerWidth - 36, oy = window.innerHeight - 30;
+          for (var i = 0; i < 110; i++) {
+            var ang = Math.PI * (0.72 + Math.random() * 0.62);
+            var sp = 7 + Math.random() * 9.5;
+            parts.push({
+              x: ox, y: oy,
+              vx: Math.cos(ang) * sp, vy: -Math.sin(ang) * sp,
+              w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+              rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+              color: COLORS[Math.floor(Math.random() * COLORS.length)],
+              circle: Math.random() < 0.3, life: 1
+            });
+          }
+          if (!rafId) rafId = requestAnimationFrame(frame);
+        }
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          parts = parts.filter(function (p) { return p.life > 0 && p.y < canvas.height + 30; });
+          parts.forEach(function (p) {
+            p.vy += 0.22; p.vx *= 0.992; p.vy *= 0.995;
+            p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+            if (p.y > canvas.height * 0.55) p.life -= 0.016;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+            ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            if (p.circle) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+            else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (parts.length) { rafId = requestAnimationFrame(frame); }
+          else { rafId = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        }
+
+        /* 监听祝福墙写入：新祝福一提交就撒花 + 本条弹幕立即飘过 */
+        var prevCount = load().length;
+        var origSet = localStorage.setItem.bind(localStorage);
+        localStorage.setItem = function (k, v) {
+          origSet(k, v);
+          if (k !== KEY) return;
+          try {
+            var arr = JSON.parse(v);
+            if (Array.isArray(arr) && arr.length > prevCount && arr[0]) {
+              burst();
+              spawn({ msg: arr[0].msg, name: arr[0].name || "" }, true);
+            }
+            if (Array.isArray(arr)) prevCount = arr.length;
+          } catch (e) {}
+        };
+      })();
+    </script>
+  </body>
+</html>
