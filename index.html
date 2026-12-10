@@ -453,9 +453,10 @@
         <section class="panel">
           <h2 class="serif">给新娘的话</h2>
           <p class="blessing-line serif">朱湘，新婚快乐！</p>
-          <p>朱湘，欢迎你。我们是政昂的大学同学，四年同窗，看着他从毛头小子长成今天的新郎。他提起你的时候，嘴角藏不住笑——我们就知道，这次是真的了。</p>
-          <p>政昂这个人，不太会说漂亮话，但认准了的人和事，就会一心一意。他把你放在心上，我们都看在眼里。往后他要是惹你不高兴，你只管告诉我们，兄弟们排队帮你说他。</p>
-          <p>愿你们的日子有商有量、甜甜蜜蜜，把平凡过成喜欢的样子。白头偕老，幸福美满——这一杯，敬新娘子。</p>
+          <p>朱湘，你好。我们是李政昂的大学同学。四年同窗，我们见证了他从青涩走向成熟。得知他与你携手步入婚姻，我们由衷地为他高兴，也真诚地欢迎你的到来。</p>
+          <p>政昂为人真诚、重情重义，做事踏实而有担当。这些年，他对这份感情的认真与珍惜，我们都看在眼里。我们相信，他会用一生守护这份承诺，也相信你们会彼此扶持、相互成就。</p>
+          <p>值此新婚之喜，谨祝二位百年好合、永结同心，家庭和睦、幸福长久。</p>
+          <button type="button" class="bless-btn" id="openBless2"><span class="xi serif">囍</span>写一句祝福</button>
         </section>
         <section class="panel">
           <h2 class="serif">婚礼速览</h2>
@@ -672,6 +673,8 @@
         var wallCount = document.getElementById("wallCount");
         var toast = document.getElementById("blessToast");
         var openBtn = document.getElementById("openBless");
+        var openBtn2 = document.getElementById("openBless2");
+        if (openBtn2 && openBtn) openBtn2.addEventListener("click", function () { openBtn.click(); });
         if (!dialog || !form || !wallGrid) return;
 
         TEMPLATES.forEach(function (t, i) {
