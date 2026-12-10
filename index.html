@@ -1231,16 +1231,24 @@
             musicLabel.textContent = playing ? "正在播放" : "点我放歌";
             musicBtn.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
           };
+          var tryPlay = function () {
+            if (!musicWanted || !bgm.paused) return;
+            var p = bgm.play();
+            if (p && p.catch) p.catch(function () { setMusicUI(); });
+          };
           musicBtn.addEventListener("click", function (e) {
             e.stopPropagation();
-            if (bgm.paused) { musicWanted = true; bgm.play().then(setMusicUI, setMusicUI); }
-            else { musicWanted = false; bgm.pause(); setMusicUI(); }
+            if (bgm.paused) { musicWanted = true; tryPlay(); }
+            else { musicWanted = false; bgm.pause(); }
+            setMusicUI();
           });
-          var startOnFirstTap = function () {
-            document.removeEventListener("pointerdown", startOnFirstTap);
-            if (musicWanted && bgm.paused) bgm.play().then(setMusicUI, function () {});
+          var startOnFirstTap = function (e) {
+            document.removeEventListener("click", startOnFirstTap);
+            if (e.target.closest && e.target.closest("#musicBtn")) return;
+            tryPlay();
           };
-          document.addEventListener("pointerdown", startOnFirstTap, { passive: true });
+          document.addEventListener("click", startOnFirstTap);
+          document.addEventListener("WeixinJSBridgeReady", function () { tryPlay(); }, false);
           bgm.addEventListener("play", setMusicUI);
           bgm.addEventListener("pause", setMusicUI);
         }
@@ -1265,6 +1273,6 @@
       })();
     </script>
   <button class="music-btn" id="musicBtn" type="button" aria-label="播放背景音乐"><span class="disc">♪</span><span id="musicLabel">点我放歌</span></button>
-    <audio id="bgm" src="music.mp3" loop preload="none"></audio>
+    <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
   </body>
 </html>
