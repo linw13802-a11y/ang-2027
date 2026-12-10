@@ -23,7 +23,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>李政昂 & 朱湘 · 新婚倒计时</title>
+    <title>李政昂 · 新婚倒计时</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -400,14 +400,14 @@
         <div class="petals" id="petals" aria-hidden="true"></div>
         <div class="hero-text">
           <div class="hero-xi serif">囍</div>
-          <h1 class="serif">李政昂<span class="dot">♥</span>朱湘<span class="dot">·</span>新婚倒计时</h1>
+          <h1 class="serif">李政昂<span class="dot">·</span>新婚倒计时</h1>
           <p class="hero-date">2027 年 1 月 10 日 · 星期日</p>
           <p class="hero-sub">新郎 李政昂 &nbsp;|&nbsp; 新娘 朱湘 &nbsp;|&nbsp; 良辰吉日 · 喜结连理</p>
         </div>
       </section>
 
       <section class="count-card" aria-label="距离婚礼倒计时">
-        <p class="count-status" id="statusLine">距离李政昂与朱湘的大喜之日，还有</p>
+        <p class="count-status" id="statusLine">距离李政昂的大喜之日，还有</p>
         <div class="units">
           <div class="unit" id="u-d"><span class="num" id="n-d">--</span><span class="lab">天</span></div>
           <div class="unit" id="u-h"><span class="num" id="n-h">--</span><span class="lab">时</span></div>
@@ -424,7 +424,7 @@
       <div class="grid">
         <section class="panel">
           <h2 class="serif">给兄弟的话</h2>
-          <p class="blessing-line serif">政昂、朱湘，新婚快乐！</p>
+          <p class="blessing-line serif">政昂，新婚快乐！</p>
           <p>从大学同学，到如今要成家的人了。2027 年 1 月 10 日，你穿上礼服、牵起她的手——这一天，兄弟们都等着亲眼见证。</p>
           <p>愿你们往后的日子，有商有量、和和美美；柴米油盐是日子，琴瑟和鸣也是日子。白头偕老，早生贵子。</p>
           <p>这一杯，兄弟先记着——大婚那天，不醉不归。</p>
@@ -448,17 +448,17 @@
         <div class="wall-grid" id="wallGrid"></div>
       </section>
 
-      <footer>李政昂 <span class="fx">♥</span> 朱湘 <span class="fx">囍</span> 2027.01.10 <span class="fx">囍</span> 百年好合</footer>
+      <footer>李政昂 <span class="fx">囍</span> 2027.01.10 <span class="fx">囍</span> 百年好合</footer>
     </main>
 
     <dialog class="bless-dialog" id="blessDialog" aria-labelledby="blessTitle">
       <form class="bless-form" id="blessForm" novalidate>
         <h3 class="serif" id="blessTitle"><span class="xi">囍</span>送上祝福</h3>
-        <p class="sub">写给李政昂和朱湘的话，发送后会贴到下面的祝福墙上。</p>
+        <p class="sub">写给新郎李政昂的话，发送后会贴到下面的祝福墙上。</p>
         <label for="blessName">你的称呼</label>
         <input type="text" id="blessName" maxlength="20" placeholder="比如：大学同学、室友老王" autocomplete="off" />
         <label for="blessMsg">祝福语</label>
-        <textarea id="blessMsg" maxlength="200" placeholder="想对两位新人说的话……"></textarea>
+        <textarea id="blessMsg" maxlength="200" placeholder="想对政昂说的话……"></textarea>
         <div class="tpl-row" id="tplRow" aria-label="祝福语模板"></div>
         <div class="bless-actions">
           <p class="bless-error" id="blessError">先写一句祝福再发送吧</p>
@@ -476,7 +476,7 @@
       <img class="w-photo" src="https://files.catbox.moe/97q16n.webp" alt="" />
       <div>
         <div class="w-label">新婚倒计时</div>
-        <div class="w-name">李政昂 ♥ 朱湘</div>
+        <div class="w-name">新郎 李政昂</div>
         <div class="w-days"><span id="w-d">--</span><small>天</small></div>
         <div class="w-date">2027 年 1 月 10 日 · 星期日</div>
         <div class="w-row">
@@ -532,7 +532,7 @@
             if (el.wh) el.wh.textContent = pad(h);
             if (el.wm) el.wm.textContent = pad(m);
             if (el.ws) el.ws.textContent = pad(s);
-            if (el.status) el.status.innerHTML = "距离李政昂与朱湘的大喜之日，还有";
+            if (el.status) el.status.innerHTML = "距离李政昂的大喜之日，还有";
             if (el.foot) {
               var weeks = Math.floor(d / 7), rem = d % 7;
               el.foot.innerHTML = "也就是 <b>" + weeks + " 周又 " + rem + " 天</b> · 好日子一天天近了，红包和祝福都备起来";
@@ -547,7 +547,7 @@
             setNum(el.d, el.ud, "d", 0); setNum(el.h, el.uh, "h", "00");
             setNum(el.m, el.um, "m", "00"); setNum(el.s, el.us, "s", "00");
             if (el.wd) el.wd.textContent = "0";
-            if (el.status) el.status.innerHTML = "<strong>就是今天！</strong>李政昂与朱湘新婚之日";
+            if (el.status) el.status.innerHTML = "<strong>就是今天！</strong>李政昂新婚之日";
             if (el.foot) el.foot.innerHTML = "鞭炮声里迎新娘 —— <b>新婚快乐，百年好合！</b>";
             if (el.factDays) el.factDays.textContent = "就是今天";
             if (el.factWeeks) el.factWeeks.textContent = "新婚之日";
@@ -557,7 +557,7 @@
             setNum(el.d, el.ud, "d", since); setNum(el.h, el.uh, "h", "00");
             setNum(el.m, el.um, "m", "00"); setNum(el.s, el.us, "s", "00");
             if (el.wd) el.wd.textContent = since;
-            if (el.status) el.status.innerHTML = "李政昂与朱湘已礼成，开启新生活";
+            if (el.status) el.status.innerHTML = "李政昂已礼成，开启新生活";
             if (el.foot) el.foot.innerHTML = "婚礼已于 2027 年 1 月 10 日圆满礼成 · 这是婚后的第 <b>" + since + "</b> 天";
             if (el.factDays) el.factDays.textContent = "已礼成 " + since + " 天";
             if (el.factWeeks) el.factWeeks.textContent = "已礼成";
