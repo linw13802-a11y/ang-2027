@@ -390,12 +390,29 @@
       html[data-hatch-size="small"] .w-photo, html[data-hatch-size="medium"] .w-nophoto { }
       .w-photo { display: none; }
       html[data-hatch-size="medium"] .w-photo, html[data-hatch-size="large"] .w-photo { display: block; }
+
+      .heart-row { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .heart-btn { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--gold-line); background: radial-gradient(circle at 35% 30%, #d43a44, var(--red) 60%, var(--red-deep)); color: #ffe9a8; font-size: 30px; line-height: 1; cursor: pointer; box-shadow: 0 10px 24px rgba(127,13,26,.28); transition: transform .15s ease; animation: heartPulse 1.8s ease-in-out infinite; }
+      .heart-btn:active { transform: scale(.9); }
+      @keyframes heartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+      .heart-count { margin: 0; font-size: 14px; color: var(--ink-2); letter-spacing: .04em; }
+      .heart-count b { color: var(--red); font-size: 17px; }
+      .heart-fly { position: fixed; z-index: 90; pointer-events: none; color: var(--red-bright); text-shadow: 0 2px 8px rgba(193,39,45,.45); }
+      .city-wall { margin-top: 16px; border-top: 1px dashed var(--gold-line); padding-top: 12px; }
+      .city-title { margin: 0 0 8px; font-size: 13px; color: var(--ink-3); letter-spacing: .08em; }
+      .city-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .city-chip { background: var(--surface-2); border: 1px solid var(--gold-line); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+      .city-chip b { color: var(--red); }
+      .share { margin-top: 18px; text-align: center; }
+      .share-poster { width: min(340px, 86%); height: auto; border-radius: 14px; border: 1px solid var(--gold-line); box-shadow: var(--shadow); }
+      .share-tip { color: var(--ink-3); font-size: 13px; margin: 10px 0 0; }
+      .fw-p { position: fixed; z-index: 95; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; }
     </style>
   </head>
   <body>
     <main class="app">
       <section class="hero">
-        <img src="https://files.catbox.moe/97q16n.webp" alt="身着中式礼服的新人相拥于红灯笼与牡丹花之间，背景是金色双喜字" />
+        <img src="hero.jpg" alt="身着中式礼服的新人相拥于红灯笼与牡丹花之间，背景是金色双喜字" />
         <div class="hero-scrim"></div>
         <div class="petals" id="petals" aria-hidden="true"></div>
         <div class="hero-text">
@@ -418,6 +435,9 @@
         <div class="weekbar">
           <div class="track"><div class="fill" id="barFill"></div></div>
           <div class="cap"><span>2026 年 12 月 10 日 · 倒计时开始</span><span>2027 年 1 月 10 日 · 农历腊月初三 · 新婚之日</span></div>
+        <div class="heart-row">
+          <button type="button" class="heart-btn" id="heartBtn" aria-label="送一颗爱心">❤</button>
+          <p class="heart-count" id="heartCount">点一点红心，给新郎送份爱心</p>
         </div>
       </section>
 
@@ -429,6 +449,13 @@
           <p>愿你们往后的日子，有商有量、和和美美；柴米油盐是日子，琴瑟和鸣也是日子。白头偕老，早生贵子。</p>
           <p>这一杯，兄弟先记着——大婚那天，不醉不归。</p>
           <button type="button" class="bless-btn" id="openBless"><span class="xi serif">囍</span>写一句祝福</button>
+        </section>
+        <section class="panel">
+          <h2 class="serif">给新娘的话</h2>
+          <p class="blessing-line serif">朱湘，新婚快乐！</p>
+          <p>朱湘，欢迎你。我们是政昂的大学同学，看着他一路走来。他提起你的时候眼睛里有光，我们就知道，他遇到了对的人。</p>
+          <p>谢谢你选择了他。这个人重情义、有担当，往后的日子会把你放在心上；他偶尔有点直脾气，也请你多担待。</p>
+          <p>愿你们的日子甜甜蜜蜜，有事一起商量，有福一起享。从今往后，大家就是一家人，常来常往。白头偕老，幸福美满——这一杯，也敬你。</p>
         </section>
         <section class="panel">
           <h2 class="serif">婚礼速览</h2>
@@ -446,7 +473,18 @@
 
       <section class="panel wall" id="blessWall" aria-label="祝福墙">
         <h2 class="serif">祝福墙 <span id="wallCount" style="font-size:14px; color:var(--gold); letter-spacing:.05em;"></span></h2>
-        <div class="wall-grid" id="wallGrid"></div>
+                <div class="wall-grid" id="wallGrid"></div>
+        <div class="city-wall" id="cityWall" style="display:none">
+          <p class="city-title">祝福来自这些地方</p>
+          <div class="city-chips" id="cityChips"></div>
+        </div>
+      </section>
+
+      <section class="panel share" id="sharePanel">
+        <h2 class="serif">把祝福传下去</h2>
+        <p>把这张海报发到群里或朋友圈，朋友们扫码就能进来给新郎送祝福。</p>
+        <img class="share-poster" src="poster.jpg" alt="李政昂与朱湘新婚祝福分享海报，中间有二维码" loading="lazy" />
+        <p class="share-tip">长按图片可以保存到相册</p>
       </section>
 
       <footer>李政昂 <span class="fx">囍</span> 2027.01.10 <span class="fx">囍</span> 朱湘</footer>
@@ -458,6 +496,8 @@
         <p class="sub">写给新郎李政昂的话，发送后会贴到下面的祝福墙上。</p>
         <label for="blessName">你的称呼</label>
         <input type="text" id="blessName" maxlength="20" placeholder="比如：大学同学、室友老王" autocomplete="off" />
+        <label for="blessCity">你所在的城市（选填）</label>
+        <input type="text" id="blessCity" maxlength="12" placeholder="比如：济宁、北京、上海" autocomplete="off" />
         <label for="blessMsg">祝福语</label>
         <textarea id="blessMsg" maxlength="200" placeholder="想对政昂说的话……"></textarea>
         <div class="tpl-row" id="tplRow" aria-label="祝福语模板"></div>
@@ -474,7 +514,7 @@
 
 
     <section class="widget" aria-label="李政昂新婚倒计时小组件">
-      <img class="w-photo" src="https://files.catbox.moe/97q16n.webp" alt="" />
+      <img class="w-photo" src="hero.jpg" alt="" />
       <div>
         <div class="w-label">新婚倒计时</div>
         <div class="w-name">新郎 李政昂</div>
@@ -609,14 +649,14 @@
           return fetch(SB_URL + path, opts);
         }
         function sbGetBlessings() {
-          return sbFetch("/rest/v1/blessings?select=id,name,msg,created_at&order=created_at.desc&limit=200")
+          return sbFetch("/rest/v1/blessings?select=id,name,msg,city,created_at&order=created_at.desc&limit=200")
             .then(function (r) { if (!r.ok) throw new Error("sb get " + r.status); return r.json(); });
         }
-        function sbPostBlessing(name, msg) {
+        function sbPostBlessing(name, msg, city) {
           return sbFetch("/rest/v1/blessings", {
             method: "POST",
             headers: { "Prefer": "return=representation" },
-            body: JSON.stringify({ name: name || "", msg: msg })
+            body: JSON.stringify({ name: name || "", msg: msg, city: city || null })
           }).then(function (r) { if (!r.ok) throw new Error("sb post " + r.status); return r.json(); });
         }
 
@@ -624,6 +664,7 @@
         var form = document.getElementById("blessForm");
         var nameInput = document.getElementById("blessName");
         var msgInput = document.getElementById("blessMsg");
+        var cityInput = document.getElementById("blessCity");
         var errorEl = document.getElementById("blessError");
         var tplRow = document.getElementById("tplRow");
         var wall = document.getElementById("blessWall");
@@ -674,14 +715,14 @@
           var items = [];
           if (cloudList) {
             cloudList.forEach(function (x) {
-              if (hidden.indexOf(x.id) === -1) items.push({ cid: x.id, name: x.name, msg: x.msg });
+              if (hidden.indexOf(x.id) === -1) items.push({ cid: x.id, name: x.name, msg: x.msg, city: x.city || "" });
             });
             var synced = loadSet(SYNCED_KEY);
             loadLocal().forEach(function (x) {
-              if (synced.indexOf(x.id) === -1) items.unshift({ lid: x.id, name: x.name, msg: x.msg });
+              if (synced.indexOf(x.id) === -1) items.unshift({ lid: x.id, name: x.name, msg: x.msg, city: x.city || "" });
             });
           } else {
-            loadLocal().forEach(function (x) { items.push({ lid: x.id, name: x.name, msg: x.msg }); });
+            loadLocal().forEach(function (x) { items.push({ lid: x.id, name: x.name, msg: x.msg, city: x.city || "" }); });
           }
           return items;
         }
@@ -699,7 +740,7 @@
             msg.textContent = item.msg;
             var from = document.createElement("p");
             from.className = "from";
-            from.textContent = "—— " + (item.name || "一位朋友");
+            from.textContent = "—— " + (item.name || "一位朋友") + (item.city ? " · " + item.city : "");
             var del = document.createElement("button");
             del.type = "button";
             del.className = "del";
@@ -720,6 +761,33 @@
             card.appendChild(del);
             wallGrid.appendChild(card);
           });
+          renderCities(items);
+        }
+
+        function renderCities(items) {
+          var box = document.getElementById("cityWall");
+          var chips = document.getElementById("cityChips");
+          if (!box || !chips) return;
+          var counts = {}, order = [];
+          items.forEach(function (it) {
+            var c = (it.city || "").trim();
+            if (!c) return;
+            if (!(c in counts)) { counts[c] = 0; order.push(c); }
+            counts[c]++;
+          });
+          order.sort(function (a, b) { return counts[b] - counts[a]; });
+          chips.innerHTML = "";
+          order.forEach(function (c) {
+            var s = document.createElement("span");
+            s.className = "city-chip";
+            s.innerHTML = "";
+            s.textContent = c + " ";
+            var b = document.createElement("b");
+            b.textContent = "×" + counts[c];
+            s.appendChild(b);
+            chips.appendChild(s);
+          });
+          box.style.display = order.length ? "" : "none";
         }
 
         function syncLocal() {
@@ -728,7 +796,7 @@
           var chain = Promise.resolve();
           pending.forEach(function (x) {
             chain = chain.then(function () {
-              return sbPostBlessing(x.name, x.msg).then(function () {
+              return sbPostBlessing(x.name, x.msg, x.city).then(function () {
                 var s = loadSet(SYNCED_KEY);
                 if (s.indexOf(x.id) === -1) s.push(x.id);
                 saveSet(SYNCED_KEY, s);
@@ -777,10 +845,11 @@
             return;
           }
           var name = nameInput.value.trim();
+          var city = cityInput ? cityInput.value.trim().slice(0, 12) : "";
           var localId = Date.now() + "-" + Math.floor(Math.random() * 1e6);
           function done(ok) {
             var list = loadLocal();
-            list.unshift({ id: localId, name: name, msg: msg });
+            list.unshift({ id: localId, name: name, msg: msg, city: city });
             saveLocal(list);
             if (ok) {
               var s = loadSet(SYNCED_KEY);
@@ -792,12 +861,13 @@
             }
             dialog.close();
             msgInput.value = "";
+            if (cityInput) cityInput.value = "";
             showToast(ok ? "祝福已送上墙，政昂一定看得到" : "祝福已保存，网络恢复后大家就能看到");
             if (wall.classList.contains("show")) {
               wall.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
           }
-          sbPostBlessing(name, msg).then(function () { done(true); }, function () { done(false); });
+          sbPostBlessing(name, msg, city).then(function () { done(true); }, function () { done(false); });
         });
 
         render();
@@ -1048,6 +1118,104 @@
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
+      })();
+    </script>
+    <script>
+      (function () {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var SB_URL = "https://idkzblazntfzbvzzswag.supabase.co";
+        var SB_KEY = "sb_publishable_-oPyD_SxH8lMo95GMB_AXw_XaDF4l1D";
+        function sb(path, opts) {
+          opts = opts || {};
+          opts.headers = Object.assign({ "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" }, opts.headers || {});
+          return fetch(SB_URL + path, opts);
+        }
+        /* ---------- 爱心点赞 ---------- */
+        var heartBtn = document.getElementById("heartBtn");
+        var heartCount = document.getElementById("heartCount");
+        var total = null, lastClick = 0;
+        function showCount() {
+          if (heartCount && total !== null) heartCount.innerHTML = "已有 <b>" + total + "</b> 人送上爱心";
+        }
+        function loadHearts() {
+          sb("/rest/v1/hearts?select=id&limit=1", { headers: { "Prefer": "count=exact" } }).then(function (r) {
+            var cr = r.headers.get("content-range") || "";
+            var n = parseInt((cr.split("/")[1] || ""), 10);
+            if (!isNaN(n)) { total = n; showCount(); }
+          }).catch(function () {});
+        }
+        function flyHearts() {
+          if (reduced || !heartBtn) return;
+          var r = heartBtn.getBoundingClientRect();
+          for (var i = 0; i < 6; i++) {
+            (function () {
+              var s = document.createElement("span");
+              s.className = "heart-fly";
+              s.textContent = "❤";
+              s.style.left = (r.left + r.width / 2 - 10) + "px";
+              s.style.top = (r.top - 4) + "px";
+              s.style.fontSize = (14 + Math.random() * 14) + "px";
+              document.body.appendChild(s);
+              var dx = (Math.random() - 0.5) * 130, dy = -(70 + Math.random() * 110);
+              s.animate([
+                { transform: "translate(0,0) scale(.6)", opacity: 0 },
+                { transform: "translate(" + dx * 0.4 + "px," + dy * 0.5 + "px) scale(1.05)", opacity: 1, offset: 0.35 },
+                { transform: "translate(" + dx + "px," + dy + "px) scale(1)", opacity: 0 }
+              ], { duration: 1100 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = function () { s.remove(); };
+            })();
+          }
+        }
+        if (heartBtn) {
+          loadHearts();
+          heartBtn.addEventListener("click", function () {
+            var now = Date.now();
+            flyHearts();
+            if (now - lastClick < 700) return;
+            lastClick = now;
+            if (total !== null) { total++; showCount(); }
+            sb("/rest/v1/hearts", { method: "POST", headers: { "Prefer": "return=minimal" }, body: "{}" }).catch(function () { loadHearts(); });
+          });
+        }
+        /* ---------- 点屏烟花 + 婚礼当天彩蛋 ---------- */
+        if (reduced) return;
+        var COLORS = ["#c1272d", "#e8c87a", "#b8862e", "#ff7b8a", "#a41623", "#ffd9a0"];
+        function burst(x, y, big) {
+          var n = big ? 26 : 15;
+          for (var i = 0; i < n; i++) {
+            (function () {
+              var p = document.createElement("span");
+              p.className = "fw-p";
+              p.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+              p.style.left = x + "px"; p.style.top = y + "px";
+              document.body.appendChild(p);
+              var ang = Math.random() * Math.PI * 2;
+              var dist = (big ? 90 : 60) + Math.random() * (big ? 130 : 80);
+              var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist + dist * 0.35;
+              p.animate([
+                { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+                { transform: "translate(" + (dx - 3) + "px," + (dy - 3) + "px) scale(.35)", opacity: 0 }
+              ], { duration: 750 + Math.random() * 550, easing: "cubic-bezier(.1,.8,.3,1)" }).onfinish = function () { p.remove(); };
+            })();
+          }
+        }
+        document.addEventListener("click", function (e) {
+          if (e.target.closest("button, a, input, textarea, select, dialog")) return;
+          burst(e.clientX, e.clientY, false);
+        });
+        var TARGET = new Date("2027-01-10T00:00:00+08:00").getTime();
+        var now = Date.now();
+        if (now >= TARGET && now < TARGET + 86400000) {
+          var fwTimer = setInterval(function () {
+            burst(60 + Math.random() * (window.innerWidth - 120), 90 + Math.random() * (window.innerHeight * 0.45), true);
+          }, 2600);
+          setTimeout(function () { clearInterval(fwTimer); }, 30 * 60 * 1000);
+          burst(window.innerWidth / 2, window.innerHeight * 0.3, true);
+        } else if (now >= TARGET + 86400000) {
+          var k = 0, t2 = setInterval(function () {
+            burst(80 + Math.random() * (window.innerWidth - 160), 100 + Math.random() * 220, true);
+            if (++k >= 2) clearInterval(t2);
+          }, 700);
+        }
       })();
     </script>
   </body>
